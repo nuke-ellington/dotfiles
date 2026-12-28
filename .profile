@@ -1,31 +1,29 @@
-export PATH="$PATH:~/Library/Android/sdk/platform-tools/"
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+if [ -d "$ANDROID_HOME/platform-tools" ]; then
+    case ":${PATH-}:" in
+        *":$ANDROID_HOME/platform-tools:"*) ;;
+        *) PATH="${PATH:+$PATH:}$ANDROID_HOME/platform-tools" ;;
+    esac
+fi
 
-export MYVIMRC="~/Workspace/dotfiles/.vimrc"
+export MYVIMRC="$HOME/Workspace/dotfiles/.vimrc"
 export VIMINIT=":source $MYVIMRC"
 
-GREEN="\[$(tput setaf 2)\]"
-GOLD="\[$(tput setaf 3)\]"
-RESET="\[$(tput sgr0)\]"
-get_branch_name() {
-    branch=$(git branch 2> /dev/null | grep '^*' | colrm 1 2)
-    if [ "$branch" ]
-    then
-	echo "[$branch]"
-    fi
-}
-export PS1="${GOLD}\A${RESET} ${GREEN}\w${RESET} ${GOLD}\$(get_branch_name)${RESET}> "
+export PNPM_HOME="${PNPM_HOME:-$HOME/Library/pnpm}"
+case ":${PATH-}:" in
+    *":$PNPM_HOME:"*) ;;
+    *) PATH="$PNPM_HOME${PATH:+:$PATH}" ;;
+esac
 
-declare HISTCONTROL=ignoreboth:erasedups
+case ":${PATH-}:" in
+    *":$HOME/bin:"*) ;;
+    *) PATH="${PATH:+$PATH:}$HOME/bin" ;;
+esac
 
-# set VI mode
-set -o vi
+export VOLTA_HOME="${VOLTA_HOME:-$HOME/.volta}"
 
-# Alias constructs
-alias ls=ls\ -AF # list all entries except for . and ..
-alias ll=ls\ -Gl # list all entries in long format
-alias g=git
-alias d=docker
-alias lsnm="npm ls --depth=0" # list top level node modules
-alias finder=open\ -a\ finder\ .
-alias cz="npx cz"
-alias pn=pnpm
+if [ -n "${BASH_VERSION-}" ]; then
+    case "$-" in
+        *i*) . "$HOME/Workspace/dotfiles/.bashrc" ;;
+    esac
+fi

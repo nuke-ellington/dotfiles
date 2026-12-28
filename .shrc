@@ -1,0 +1,17 @@
+set -o vi
+
+get_branch_name() {
+    local branch
+    branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null ||
+        git rev-parse --short HEAD 2>/dev/null) || return
+    [ -n "$branch" ] && printf '[%s]\n' "$branch"
+}
+
+alias ls='ls -AF'
+alias ll='ls -Gl'
+alias g='git'
+alias d='docker'
+alias lsnm='npm ls --depth=0'
+alias finder='open -a finder .'
+alias cz='npx cz'
+alias pn='pnpm'

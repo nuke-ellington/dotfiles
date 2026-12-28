@@ -1,19 +1,51 @@
-source ~/.profile
+. "$HOME/Workspace/dotfiles/.profile"
+. "$HOME/Workspace/dotfiles/.shrc"
 
-function get_branch_name() {
-    branch=$(git branch 2> /dev/null | grep '^*' | colrm 1 2)
-    if [ "$branch" ]
-    then
-	echo "[$branch]"
-    fi
-}
+setopt auto_cd prompt_subst
+HISTSIZE=20000
+SAVEHIST=20000
+setopt HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE
 
-setopt prompt_subst
+typeset -U path PATH
+path=("$VOLTA_HOME/bin" "$PNPM_HOME" $path)
+export PATH
 
-GREEN="$(tput setaf 2)"
-GOLD="$(tput setaf 3)"
-RESET="$(tput sgr0)"
+if [[ -d "$HOME/.zsh" ]]; then
+    fpath=("$HOME/.zsh" $fpath)
+fi
+if [[ -d "$HOME/.docker/completions" ]]; then
+    fpath=("$HOME/.docker/completions" $fpath)
+fi
 
-prompt="${GOLD}%W %*${RESET} ${GREEN}%1~${RESET} ${GOLD}\$(get_branch_name)${RESET}> "
+autoload -Uz compinit
+compinit -d "${ZDOTDIR:-$HOME}/.zcompdump"
 
+if (( $+commands[ng] )); then
+    function _ng_lazy_completion() {
+        local completion_function completion_script
+        if ! completion_script=$(command ng completion script); then
+            return 1
+        fi
+        if ! eval "$completion_script"; then
+            compdef _ng_lazy_completion ng
+            return 1
+        fi
+        completion_function=${_comps[ng]}
+        if [[ -n "$completion_function" &&
+            "$completion_function" != _ng_lazy_completion ]] &&
+            (( $+functions[$completion_function] )); then
+            unfunction _ng_lazy_completion
+            "$completion_function" "$@"
+        else
+            compdef _ng_lazy_completion ng
+            return 1
+        fi
+    }
+    compdef _ng_lazy_completion ng
+fi
 
+prompt='%F{yellow}%W %*%f %F{green}%1~%f %F{yellow}$(get_branch_name)%f> '
+
+if [[ -t 0 ]]; then
+    GPG_TTY=$(tty 2>/dev/null) && [[ -n "$GPG_TTY" ]] && export GPG_TTY
+fi

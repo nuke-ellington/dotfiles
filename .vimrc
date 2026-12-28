@@ -53,7 +53,6 @@ Plugin 'vim-syntastic/syntastic' "{{{
     let g:syntastic_check_on_open = 1
     " omit checks when quitting
     let g:syntastic_check_on_wq = 0
-    let g:syntastic_javascript_jshint_conf = "$HOME/.jshintrc"
     let g:syntastic_typescript_checkers = ['tslint']
     " CSS Lint and stylelint both seem to slow down Vim considerably.
     "let g:syntastic_css_checkers = ['stylelint']
@@ -133,9 +132,6 @@ set encoding=utf-8
 set noexpandtab
 set softtabstop=4
 set shiftwidth=4
-
-" Allow local .vimrc files
-set exrc
 
 " Incremental search
 set incsearch
